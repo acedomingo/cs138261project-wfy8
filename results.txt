@@ -1,0 +1,11 @@
+2016 | W_total = 39.72 cm | Actual Yield = 7.21 mt/ha
+2022 | W_total = 39.27 cm | Actual Yield = 6.77 mt/ha
+2023 | W_total = 41.69 cm | Actual Yield = 6.42 mt/ha
+2024 | W_total = 42.65 cm | Actual Yield = 6.53 mt/ha
+2026 | W_total = 40.81 cm | Actual Yield = 6.44 mt/ha
+
+Fitted Constants -> a=7.000, b=-0.0872, c=5.000
+
+Normal (7-day rotation)      | W=42.65 cm | Deficit= 0.00 cm | Yield=6.74 mt/ha | Loss= 0.0%
+El Nino (14-day +2C)         | W=17.48 cm | Deficit=25.17 cm | Yield=4.64 mt/ha | Loss=31.1%
+Super El Nino (21-day +2C)   | W=13.63 cm | Deficit=29.02 cm | Yield=3.70 mt/ha | Loss=45.0%
