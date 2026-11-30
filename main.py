@@ -5,7 +5,19 @@ from scipy.optimize import curve_fit
 from soil_modeling import simulate_season, N_NODES, DZ, L_SOIL
 
 # 1. Calibrate Yield = a * (1 - exp(b * (W_total - c))) using Ricelytics
-ricelytics = {2016: 7.21, 2022: 6.77, 2023: 6.42, 2024: 6.53, 2026: 6.44}
+ricelytics = {
+    2016: 7.21,
+    2017: 6.91,
+    2018: 6.68,
+    2019: 6.71,
+    2020: 6.43,
+    2021: 5.93,  # Uncomment to include all 11 years; keep commented to exclude La Nina storm dip
+    2022: 6.77,
+    2023: 6.42,
+    2024: 6.53,
+    2025: 6.61,
+    2026: 6.44,
+}
 w_list, y_list = [], []
 
 for yr, y_obs in ricelytics.items():
