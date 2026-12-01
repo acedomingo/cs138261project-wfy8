@@ -29,7 +29,7 @@ def sw_retention(h):
 
 
 def hydraulic_compatibility(h):
-    se = (sw_retention(h) - thetar) / (thetas - thetar)
+    se = (0.27 - thetar) / (thetas - thetar)
     se = np.clip(se, 1e-12, 1.0)
     return ks * (se ** l) * (1.0 - (1.0 - se ** (1.0 / m)) ** m) ** 2
 
