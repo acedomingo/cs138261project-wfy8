@@ -29,7 +29,7 @@ def sw_retention(h):
 
 
 def hydraulic_compatibility(h):
-    se = (0.27 - thetar) / (thetas - thetar)
+    se = (sw_retention(h) - thetar) / (thetas - thetar)
     se = np.clip(se, 1e-12, 1.0)
     return ks * (se ** l) * (1.0 - (1.0 - se ** (1.0 / m)) ** m) ** 2
 
@@ -68,7 +68,6 @@ def richards_eqn(h_prev, q_top, et0_day, dt):
     h = h_prev.copy()
     theta_old = sw_retention(h_prev)
     eps = 1e-5
-    SS = 1e-4  # cm^-1, specific storage; keeps Jacobian non-singular when saturated
 
     for _ in range(25):
         theta_cur = sw_retention(h)
@@ -88,7 +87,7 @@ def richards_eqn(h_prev, q_top, et0_day, dt):
         q_dn = np.insert(q_int, 0, -k_cur[0])
 
         # Residual R(h)
-        res = (theta_cur - theta_old) / dt + SS * (h - h_prev) / dt + (q_up - q_dn) / DZ + s_cur
+        res = (theta_cur - theta_old) / dt + (q_up - q_dn) / DZ + s_cur
         if np.max(np.abs(res)) < 1e-6:
             break
 
@@ -101,7 +100,7 @@ def richards_eqn(h_prev, q_top, et0_day, dt):
 
         # Format diagonals to match thomas(a, b, c, d) in thomas.py (all length N)
         a_sub = np.insert(-dq_int_dhi / DZ, 0, 0.0)       # Sub-diagonal (a[0] unused)
-        b_main = (c_cur + SS) / dt + (dq_up_dhi - dq_dn_dhi) / DZ + ds_cur
+        b_main = c_cur / dt + (dq_up_dhi - dq_dn_dhi) / DZ + ds_cur
         c_sup = np.append(dq_int_dhip1 / DZ, 0.0)         # Super-diagonal (c[-1] unused)
 
         dh = thomas(a_sub, b_main, c_sup, -res)
