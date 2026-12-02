@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 from scipy.optimize import curve_fit
-from soil_modeling import simulate_season, N_NODES, DZ, L_SOIL
+from soil_modeling import simulate_season, N_NODES, DZ, L_SOIL, ROOT_DEPTH
 
 # 1. Calibrate Yield = a * (1 - exp(b * (W_total - c))) using Ricelytics
 ricelytics = {
@@ -42,15 +42,15 @@ et0_base = df_base["et0_cm"].to_numpy()
 precip_base = df_base["precip_cm"].to_numpy()
 
 scenarios = {
-    "Normal (7-day rotation)": (et0_base, precip_base, 7),
-    "El Nino (14-day +2C)": (et0_base * 1.10, np.zeros_like(precip_base), 14),
-    "Super El Nino (21-day +2C)": (et0_base * 1.10, np.zeros_like(precip_base), 21),
+    "Normal (7-day rotation)": (et0_base, precip_base, 7, "tab:blue"),
+    "El Nino (14-day +2C)": (et0_base * 1.10, np.zeros_like(precip_base), 14, "tab:orange"),
+    "Super El Nino (21-day +2C)": (et0_base * 1.10, np.zeros_like(precip_base), 21, "tab:red"),
 }
 
-fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11, 4.5))
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.5, 4.5))
 depths = L_SOIL - (np.arange(N_NODES) * DZ + 0.5 * DZ)
 
-for idx, (name, (e_arr, p_arr, gap)) in enumerate(scenarios.items()):
+for idx, (name, (e_arr, p_arr, gap, color)) in enumerate(scenarios.items()):
     w_sim, theta_ts, final_prof = simulate_season(e_arr, p_arr, irrig_interval=gap)
     y_pred = yield_eq(w_sim, a_fit, b_fit, c_fit)
     if idx == 0:
@@ -59,12 +59,21 @@ for idx, (name, (e_arr, p_arr, gap)) in enumerate(scenarios.items()):
     loss_pct = (y_norm - y_pred) / y_norm * 100.0
     print(f"{name:28s} | W={w_sim:5.2f} cm | Deficit={deficit:5.2f} cm | Yield={y_pred:4.2f} mt/ha | Loss={loss_pct:4.1f}%")
 
-    ax1.plot(theta_ts, label=name)
-    ax2.plot(final_prof, depths, label=name)
+    ax1.plot(theta_ts, color=color, label=name)
+    ax2.plot(depths, final_prof, color=color, marker="o", markersize=2.5, markevery=3, label=name)
+
+ax2.axvspan(0, ROOT_DEPTH, color="tab:green", alpha=0.08, label="Root zone")
 
 ax1.set(title="Root-Zone Moisture Over Season", xlabel="Day", ylabel="Soil Moisture $\\theta$")
-ax2.set(title="Final Depth Profile (Day 120)", xlabel="Soil Moisture $\\theta$", ylabel="Depth (cm)")
-ax2.invert_yaxis()
-ax1.legend(); ax2.legend(); ax1.grid(alpha=0.3); ax2.grid(alpha=0.3)
+ax2.set(
+    title="Final Depth Profile (Day 120)",
+    xlabel="Soil Depth (cm below surface)",
+    ylabel="Soil Moisture $\\theta$",
+    xlim=(0, L_SOIL),
+)
+ax1.legend(loc="center right")
+ax2.legend(loc="lower right")
+ax1.grid(alpha=0.3)
+ax2.grid(alpha=0.3)
 plt.tight_layout()
 plt.savefig("capstone_results.png", dpi=200)
